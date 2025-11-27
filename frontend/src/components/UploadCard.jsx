@@ -30,7 +30,7 @@ function QueueRow({item, onRemove, onRetry, onView}){
   )
 }
 
-export default function UploadCard(){
+export default function UploadCard({ addIndexed }){
   const [queue, setQueue] = useState([])
   const inputRef = useRef()
   const [showModal, setShowModal] = useState(false)
@@ -40,7 +40,7 @@ export default function UploadCard(){
   function handleFiles(files){
     if (!files || files.length === 0) return
     const arr = Array.from(files).map(f=>({name:f.name,file:f,size:f.size,status:'queued',statusText:'Queued',progress:0,pdf_id:null,metadata:null}))
-    setQueue(arr)
+    setQueue(prev => [...prev, ...arr])
     addToast(`${arr.length} file(s) added to queue`, 'info')
   }
 
@@ -64,7 +64,7 @@ export default function UploadCard(){
     const working = toUpload.map(it => ({...it}))
     setQueue(working)
 
-    try {
+      try {
       const results = await apiUploadFiles(files, (index, pct) => {
         setQueue(prev => {
           const copy = prev.map((it, idx) => {
@@ -80,7 +80,10 @@ export default function UploadCard(){
         if (!r) return it
         if (r.status === 'ok') {
           addToast(`✓ ${r.name} indexed`, 'success')
-          return {...it, progress: 100, status: 'success', statusText: 'Indexed', pdf_id: r.result.pdf_id, metadata: r.result.metadata}
+          const updated = {...it, progress: 100, status: 'success', statusText: 'Indexed', pdf_id: r.result.pdf_id, metadata: r.result.metadata}
+          // push to indexed docs list in parent
+          try { addIndexed && addIndexed({ pdf_id: r.result.pdf_id, file_name: it.name }) } catch(e){}
+          return updated
         } else {
           addToast(`✗ ${r.name} failed`, 'error')
           return {...it, progress: 100, status: 'error', statusText: 'Failed'}
