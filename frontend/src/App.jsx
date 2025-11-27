@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import Header from './components/Header'
 import UploadCard from './components/UploadCard'
 import QueryCard from './components/QueryCard'
 import ResultsList from './components/ResultsList'
@@ -15,29 +16,39 @@ export default function App(){
 
   return (
     <ToastProvider>
-      <div className="min-h-screen p-6 bg-[var(--page-bg)]">
-        <div className="max-w-6xl mx-auto">
-          <header className="mb-6">
-            <h1 className="text-3xl font-semibold text-[var(--text-primary)]">Invoice Search</h1>
-            <p className="text-sm text-[var(--text-secondary)]">Bulk upload PDF invoices and search using natural language.</p>
-          </header>
-
-          <main className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <section className="lg:col-span-5">
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
+        <Header />
+        
+        <main className="max-w-6xl mx-auto px-6 py-8">
+          {/* Two-column layout: Upload + Indexed on left, Search + Results on right */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            {/* Left Column: Upload Section */}
+            <section>
               <UploadCard addIndexed={addIndexed} />
-              <div className="mt-6">
-                <IndexedDocsList items={indexedDocs} />
-              </div>
             </section>
 
-            <section className="lg:col-span-7">
+            {/* Right Column: Search Section */}
+            <section>
               <QueryCard />
-              <div className="mt-6">
+            </section>
+          </div>
+
+          {/* Bottom: Two-column layout for Indexed Docs and Results */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Left Column: Indexed Documents */}
+            <section>
+              <IndexedDocsList items={indexedDocs} />
+            </section>
+
+            {/* Right Column: Search Results */}
+            <section>
+              <div>
+                <h2 className="text-2xl font-semibold text-slate-900 mb-6">Search Results</h2>
                 <ResultsList />
               </div>
             </section>
-          </main>
-        </div>
+          </div>
+        </main>
       </div>
     </ToastProvider>
   )

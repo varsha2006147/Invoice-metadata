@@ -19,55 +19,80 @@ export default function ResultRow({result}){
   }
 
   return (
-    <div className="card hover:shadow-md transition-shadow">
-      <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-        <div className="flex-1">
-          <h4 className="text-lg font-semibold text-[var(--text-primary)]">{md.file_name || 'Invoice'}</h4>
-          <p className="text-sm text-[var(--text-secondary)]">{md.vendor_name || ''} {md.vendor_name && md.invoice_number ? '•' : ''} {md.invoice_number || ''}</p>
+    <div className="card rounded-xl border-l-4 border-l-blue-600 hover:shadow-lg transition-shadow">
+      <div className="flex flex-col gap-4">
+        {/* Header Row */}
+        <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+          <div className="flex-1">
+            <h3 className="text-lg font-semibold text-slate-900">{md.file_name || 'Invoice'}</h3>
+            <p className="text-sm text-slate-600 mt-1">
+              {md.vendor_name || ''} {md.vendor_name && md.invoice_number ? '•' : ''} {md.invoice_number || ''}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <div className="text-right">
+              <div className="text-xs text-slate-500 mb-1">Match Score</div>
+              <div className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-sm">
+                {(score*100).toFixed(0)}%
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="text-right w-full sm:w-auto">
-          <div className="flex items-center justify-end gap-2 mb-2">
-            <div className="font-mono text-sm text-[var(--text-secondary)] break-all sm:break-normal">{result.pdf_id}</div>
+        {/* Metadata Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {md.invoice_date && (
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <div className="text-xs text-slate-500 font-semibold uppercase tracking-wide">Date</div>
+              <div className="text-slate-900 font-medium mt-1">{new Date(md.invoice_date).toLocaleDateString()}</div>
+            </div>
+          )}
+          {md.total_amount && (
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <div className="text-xs text-slate-500 font-semibold uppercase tracking-wide">Amount</div>
+              <div className="text-slate-900 font-medium mt-1">₹{md.total_amount.toLocaleString()}</div>
+            </div>
+          )}
+        </div>
+
+        {/* Explanation */}
+        {result.text_preview && (
+          <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <div className="text-xs text-slate-500 font-semibold uppercase tracking-wide mb-2">Match Context</div>
+            <div className="text-slate-700 text-sm leading-relaxed">{result.text_preview}</div>
+          </div>
+        )}
+
+        {/* Footer Row */}
+        <div className="flex items-center gap-2 pt-2 border-t border-slate-200">
+          <div className="flex-1">
+            <div className="text-xs text-slate-500">PDF ID</div>
+            <div className="text-xs font-mono text-slate-700 truncate">{result.pdf_id}</div>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={copyToClipboard}
-              className={`ml-2 px-2 py-1 rounded text-sm transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                 copied
-                  ? 'bg-[var(--success)]/10 text-[var(--success)]'
-                  : 'bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-[var(--primary)]'
-              } focus-visible:outline-2`}
-              aria-label={`Copy PDF ID to clipboard`}
-              title="Copy to clipboard"
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
+              }`}
+              aria-label="Copy PDF ID to clipboard"
+              title="Copy ID"
             >
-              {copied ? '✓ Copied' : 'Copy'}
+              {copied ? '✓' : '📋'}
             </button>
-            <a href={`/pdf/${result.pdf_id}`} className="ml-2 px-2 py-1 rounded border text-sm text-[var(--text-primary)] hover:bg-gray-50" aria-label={`Open PDF ${result.pdf_id}`}>
-              Open
+            <a 
+              href={`/pdf/${result.pdf_id}`} 
+              className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition text-sm font-medium"
+              aria-label={`Open PDF ${result.pdf_id}`}
+              title="Open PDF"
+            >
+              🔗
             </a>
           </div>
-          <div className="text-sm text-[var(--success)] font-semibold">Match {(score*100).toFixed(0)}%</div>
         </div>
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-        {md.invoice_date && (
-          <div className="bg-gray-50 p-3 rounded">
-            <div className="text-xs text-[var(--text-secondary)] font-medium">Date</div>
-            <div className="text-gray-800">{new Date(md.invoice_date).toLocaleDateString()}</div>
-          </div>
-        )}
-        {md.total_amount && (
-          <div className="bg-gray-50 p-3 rounded">
-            <div className="text-xs text-[var(--text-secondary)] font-medium">Total</div>
-            <div className="text-gray-800">₹{md.total_amount.toLocaleString()}</div>
-          </div>
-        )}
-        {result.text_preview && (
-          <div className="col-span-1 sm:col-span-2 bg-gray-50 p-3 rounded">
-            <div className="text-xs text-[var(--text-secondary)] font-medium mb-1">Explanation</div>
-            <div className="text-gray-700 text-sm">{result.text_preview}</div>
-          </div>
-        )}
       </div>
     </div>
   )

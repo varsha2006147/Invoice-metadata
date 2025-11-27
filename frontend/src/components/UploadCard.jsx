@@ -2,29 +2,54 @@ import React, {useState, useRef} from 'react'
 import { apiUploadFiles } from '../api'
 import { useToast } from './Toast'
 
-function QueueRow({item, onRemove, onRetry, onView}){
+function QueueRow({item, onRemove, onRetry, onView, onCopy}){
   return (
-    <div className={`flex flex-col p-3 border rounded ${item.status==='success'? 'border-green-200 bg-green-50':''} ${item.status==='error'? 'border-red-200 bg-red-50':''}`}>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-        <div>
-          <div className="font-medium">{item.name}</div>
-          <div className="text-xs text-gray-500">{(item.size/1024).toFixed(1)} KB</div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <div className={`text-sm ${item.status==='error'?'text-red-600':'text-gray-600'}`}>{item.statusText}</div>
-          {item.pdf_id && <div className="text-xs font-mono text-gray-700 truncate">{item.pdf_id}</div>}
-          <button onClick={() => onRetry(item)} className="text-sm text-primary ml-auto sm:ml-2 px-2 py-1 rounded hover:bg-blue-100" aria-label={`Retry upload for ${item.name}`}>Retry</button>
-          <button onClick={() => onRemove(item)} className="text-sm text-red-500 px-2 py-1 rounded hover:bg-red-100" aria-label={`Remove ${item.name} from queue`}>Remove</button>
-        </div>
+    <div className={`flex items-center justify-between p-3 rounded-lg border transition ${
+      item.status === 'success' ? 'border-emerald-200 bg-emerald-50' : 
+      item.status === 'error' ? 'border-red-200 bg-red-50' : 
+      'border-slate-200 bg-slate-50'
+    }`}>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-medium text-slate-900 truncate">{item.name}</div>
+        <div className="text-xs text-slate-500">{(item.size/1024).toFixed(1)} KB</div>
       </div>
-      <div className="mt-3">
-        <div className="w-full bg-gray-200 h-2 rounded overflow-hidden">
-          <div style={{width: `${item.progress||0}%`}} className="h-2 bg-primary transition-all duration-300"></div>
+      
+      <div className="flex-1 mx-4">
+        <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+          <div 
+            style={{ width: `${item.progress || 0}%` }} 
+            className="h-1.5 bg-blue-600 transition-all duration-200"
+          />
         </div>
-        <div className="mt-2 flex justify-between items-center">
-          <div className="text-xs text-gray-500" aria-label={`Upload progress: ${item.progress || 0}%`}>{item.progress? `${item.progress}%` : ''}</div>
-          {item.pdf_id && <button onClick={()=>onView(item)} className="text-xs underline text-gray-700 hover:text-gray-900 px-2 py-1 rounded focus-visible:outline-2 focus-visible:outline-blue-500" aria-label={`View parsed JSON for ${item.name}`}>View parsed JSON</button>}
-        </div>
+        <div className="text-xs text-slate-600 mt-1 text-right">{item.statusText}</div>
+      </div>
+
+      <div className="flex items-center gap-2 flex-shrink-0">
+        {item.pdf_id && (
+          <button
+            onClick={() => onCopy(item.pdf_id)}
+            className="text-xs px-2 py-1 rounded bg-blue-50 text-blue-600 hover:bg-blue-100 transition"
+            aria-label="Copy PDF ID"
+          >
+            Copy ID
+          </button>
+        )}
+        {item.status === 'error' && (
+          <button
+            onClick={() => onRetry(item)}
+            className="text-xs px-2 py-1 rounded border border-slate-300 hover:bg-slate-100 transition"
+            aria-label={`Retry upload for ${item.name}`}
+          >
+            Retry
+          </button>
+        )}
+        <button
+          onClick={() => onRemove(item)}
+          className="text-xs px-2 py-1 rounded text-red-600 hover:bg-red-50 transition"
+          aria-label={`Remove ${item.name} from queue`}
+        >
+          ✕
+        </button>
       </div>
     </div>
   )
@@ -51,6 +76,11 @@ export default function UploadCard({ addIndexed }){
 
   function onRetry(item){
     handleUpload([item])
+  }
+
+  function onCopy(text) {
+    navigator.clipboard?.writeText(text)
+    addToast('Copied!', 'success')
   }
 
   async function handleUpload(list=null){
@@ -95,10 +125,12 @@ export default function UploadCard({ addIndexed }){
   }
 
   return (
-    <div className="card">
-      <h3 className="text-lg font-semibold mb-3">Bulk Upload</h3>
+    <div className="card rounded-xl">
+      <h2 className="text-2xl font-semibold text-slate-900 mb-1">Bulk Upload</h2>
+      <p className="text-slate-600 text-sm mb-6">Upload PDF invoices in bulk and index them for semantic search.</p>
+      
       <div 
-        className="border-dashed border-2 p-6 rounded mb-4 bg-gray-50 cursor-pointer hover:bg-gray-100 transition focus-within:outline-2 focus-within:outline-blue-500" 
+        className="border-dashed border-2 border-slate-300 rounded-xl p-8 bg-white hover:bg-slate-50 hover:border-blue-400 transition cursor-pointer mb-6" 
         onDrop={(e)=>{e.preventDefault(); handleFiles(e.dataTransfer.files); }} 
         onDragOver={(e)=>e.preventDefault()}
         role="button"
@@ -110,15 +142,10 @@ export default function UploadCard({ addIndexed }){
           }
         }}
       >
-        <div className="text-center text-gray-600">
-          Drag & drop PDF files here or{' '}
-          <button 
-            className="text-primary underline hover:font-semibold focus-visible:outline-2 focus-visible:outline-blue-500 px-1 rounded" 
-            onClick={()=>inputRef.current.click()}
-            aria-label="Browse for PDF files"
-          >
-            browse
-          </button>
+        <div className="text-center">
+          <div className="text-4xl mb-3">📤</div>
+          <p className="text-slate-700 font-medium">Drag and drop your PDFs here</p>
+          <p className="text-slate-500 text-sm mt-1">or <span className="text-blue-600 font-semibold cursor-pointer hover:text-blue-700">browse</span> to select files</p>
         </div>
         <input 
           ref={inputRef} 
@@ -131,13 +158,18 @@ export default function UploadCard({ addIndexed }){
         />
       </div>
 
-      <div className="space-y-2">
-        {queue.map((item, idx)=>(<QueueRow key={idx} item={item} onRemove={onRemove} onRetry={onRetry} onView={(it)=>{ setModalData(it.metadata); setShowModal(true); }}/>) )}
-      </div>
+      {queue.length > 0 && (
+        <div className="mb-6">
+          <h3 className="text-sm font-semibold text-slate-700 mb-3">Upload Queue ({queue.length})</h3>
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {queue.map((item, idx)=>(<QueueRow key={idx} item={item} onRemove={onRemove} onRetry={onRetry} onView={(it)=>{ setModalData(it.metadata); setShowModal(true); }} onCopy={onCopy}/>) )}
+          </div>
+        </div>
+      )}
 
-      <div className="mt-4 flex flex-col sm:flex-row gap-2">
+      <div className="flex gap-3">
         <button 
-          className="px-4 py-2 rounded button-primary disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md focus-visible:outline-2 focus-visible:outline-blue-500" 
+          className="button-primary flex-1" 
           onClick={()=>handleUpload()} 
           disabled={queue.length===0}
           aria-label={`Upload and index ${queue.length} file(s)`}
@@ -145,11 +177,11 @@ export default function UploadCard({ addIndexed }){
           Upload & Index
         </button>
         <button 
-          className="px-4 py-2 rounded border hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-500" 
+          className="button-secondary" 
           onClick={()=>setQueue([])}
           aria-label="Clear upload queue"
         >
-          Clear queue
+          Clear
         </button>
       </div>
 
