@@ -10,38 +10,47 @@ export async function apiUploadFiles(files, onProgress) {
   for (let i = 0; i < files.length; i++) {
     const file = files[i]
     // use XMLHttpRequest so we can report upload progress
-    const res = await new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest()
-      xhr.open('POST', `/api/upload`)
-      xhr.responseType = 'json'
+    let res
+    try {
+      res = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest()
+        xhr.open('POST', `/api/upload`)
+        xhr.responseType = 'json'
 
-      xhr.upload.onprogress = function(event) {
-        if (event.lengthComputable) {
-          const percent = Math.round((event.loaded / event.total) * 100)
-          if (typeof onProgress === 'function') onProgress(i, percent)
+        xhr.upload.onprogress = function(event) {
+          if (event.lengthComputable) {
+            const percent = Math.round((event.loaded / event.total) * 100)
+            if (typeof onProgress === 'function') onProgress(i, percent)
+          }
         }
-      }
 
-      xhr.onload = function() {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          resolve(xhr.response)
-        } else {
-          reject(new Error(`Upload failed: ${xhr.status}`))
+        xhr.onload = function() {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(xhr.response || {})
+          } else {
+            const errMsg = xhr.response?.message || `HTTP ${xhr.status}`
+            reject(new Error(`Upload failed: ${errMsg}`))
+          }
         }
-      }
 
-      xhr.onerror = function() { reject(new Error('Network error')) }
+        xhr.onerror = function() { reject(new Error('Network error — backend unreachable')) }
+        xhr.ontimeout = function() { reject(new Error('Upload timeout')) }
 
-      const fd = new FormData()
-      fd.append('file', file)
-      xhr.send(fd)
-    })
+        const fd = new FormData()
+        fd.append('file', file)
+        xhr.send(fd)
+      })
+    } catch (e) {
+      // if file upload fails, record error and continue
+      results.push({ name: file.name, size: file.size, status: 'error', error: e.message })
+      continue
+    }
 
     // normalize response: expect {status: 'ok', result: {pdf_id, metadata}}
     if (res && res.status === 'ok' && res.result) {
       results.push({ name: file.name, size: file.size, status: 'ok', result: res.result })
     } else {
-      results.push({ name: file.name, size: file.size, status: 'error', error: (res && res.message) || 'Unknown' })
+      results.push({ name: file.name, size: file.size, status: 'error', error: (res && res.message) || 'Unknown error' })
     }
   }
 
