@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --primary: #0f6fff;
+  --accent: #00b389;
+}
+
+body{ @apply bg-gray-50; }
+
+/* small helpers */
+.card{ @apply bg-white rounded-lg shadow-sm p-4 }
+.button-primary{ background: var(--primary); color: white }
+.button-accent{ background: var(--accent); color: white }
+
+/* Accessibility: keyboard focus styles */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  @apply outline-2 outline-offset-2 outline-blue-500;
+}
+
+button:disabled,
+button[disabled] {
+  @apply opacity-50 cursor-not-allowed;
+}
+
+/* Enhanced button styles with focus and hover */
+button {
+  @apply transition-all duration-200;
+}
+
+button:not(:disabled):hover {
+  @apply shadow-md;
+}
+
+button:not(:disabled):active {
+  @apply shadow-sm scale-95;
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+  .card {
+    @apply p-3;
+  }
+}

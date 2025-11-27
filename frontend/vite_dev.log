@@ -1,0 +1,15 @@
+
+> invoice-search-frontend@0.1.0 dev
+> vite --host 127.0.0.1
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+  VITE v5.4.21  ready in 320 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+  ➜  press h + enter to show help
+9:41:31 AM [vite] hmr update /src/index.css
+9:41:42 AM [vite] hmr update /src/App.jsx
+9:42:12 AM [vite] hmr update /src/components/UploadCard.jsx
+9:42:26 AM [vite] hmr update /src/components/QueryCard.jsx
+9:42:38 AM [vite] hmr update /src/components/ResultRow.jsx

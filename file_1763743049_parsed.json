@@ -1,0 +1,15 @@
+{
+  "invoice_number": "191",
+  "invoice_date": "27-Oct-25",
+  "vendor_name": "Sri Vishnu Trading Company",
+  "buyer_name": "RAMESH",
+  "total_amount": 32007.5,
+  "line_items": [
+    {
+      "description": "CEMENT 50KG",
+      "quantity": 5.0,
+      "unit_price": 5425.0,
+      "amount": 27125.0
+    }
+  ]
+}
