@@ -1,0 +1,27 @@
+{
+  "invoice_number": "ZD2904240586609",
+  "invoice_date": "2024-04-23",
+  "vendor_name": "Office of the Assistant Commissioner of Commercial Taxes, LGSTO-180, Kolar",
+  "buyer_name": "Sri Vishnu Trading Company",
+  "total_amount": 58215.0,
+  "line_items": [
+    {
+      "description": "Excess Input Tax claimed (IGST Tax Payable)",
+      "quantity": 1,
+      "unit_price": 25578.0,
+      "amount": 25578.0
+    },
+    {
+      "description": "Interest Payable (IGST)",
+      "quantity": 1,
+      "unit_price": 22637.0,
+      "amount": 22637.0
+    },
+    {
+      "description": "Penalty Payable (IGST)",
+      "quantity": 1,
+      "unit_price": 10000.0,
+      "amount": 10000.0
+    }
+  ]
+}
